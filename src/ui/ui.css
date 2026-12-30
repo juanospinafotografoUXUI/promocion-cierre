@@ -185,9 +185,9 @@
 .ds-message--success { background: var(--success-surface); color: var(--success-surface-snackbar); }
 .ds-snackbar { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 280px; max-width: 560px;
   padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); box-shadow: var(--elevation-2);
-  background: var(--inverse-surface); color: var(--inverse-on-surface); }
+  background: var(--on-primary-container); color: var(--primary-container); }
 .ds-snackbar > span:first-of-type { flex: 1; }
-.ds-snackbar .ds-btn--text { color: var(--inverse-primary); }
+.ds-snackbar .ds-btn--text { color: var(--primary-container); }
 .ds-snackbar--error { background: var(--error); color: var(--on-error); }
 .ds-snackbar--error .ds-btn--text { color: var(--on-error); }
 .ds-snackbar--prevent { background: var(--prevent); color: var(--on-prevent); }
