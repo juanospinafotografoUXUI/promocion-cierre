@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { ACTIVITIES, GROUP, INTERACTIVE, ORIGINAL, STUDENTS, TOTAL, clase, course, type Activity, type Course, type CourseId, type Student } from './data'
+import { ATTENDANCE, ACTIVITIES, GROUP, INTERACTIVE, ORIGINAL, STUDENTS, TOTAL, clase, course, type Activity, type Course, type CourseId, type Student } from './data'
 
 export interface Schedule { from: string; to: string; weight: number; attempts?: number }
 export interface Sent { at: string; file?: string; score?: number; tries?: number }
@@ -21,7 +21,8 @@ export const key = (c: CourseId, n: number) => `${c}:${n}`
 
 const seed = (): State => ({
   ends: { 'matematicas-4': [14, 27, 40], 'matematicas-5': [12, 26, 40] },
-  mod: { 'matematicas-4': { who: 'Andrés Gil', at: '2026-01-22T10:15' }, 'matematicas-5': { who: 'Andrés Gil', at: '2026-01-22T10:30' } },
+  // Otra persona de Coordinación: al guardar de nuevo, su registro se reemplaza
+  mod: { 'matematicas-4': { who: 'Claudia Rentería', at: '2026-01-22T10:15' }, 'matematicas-5': { who: 'Claudia Rentería', at: '2026-01-22T10:30' } },
   notice: [],
   open: { 'naturales-5': [1, 2], 'matematicas-5': range(1, 10) },
   dates: { 'naturales-5:1': { at: '2026-02-03T07:00', room: 'Aula 204' }, 'naturales-5:2': { at: '2026-02-10T07:00', room: 'Aula 204' } },
@@ -67,6 +68,8 @@ export const fmtSoon = (iso: string) => {
 }
 export const fmtDay = (iso: string) => { const d = new Date(iso); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]!.slice(0, 3)} · ${time(d)}` }
 
+export const fmtDate = (iso: string) => fmtDay(iso).split(' · ')[0]!
+
 /* ───── Consultas ───── */
 export interface Period { i: number; name: string; from: number; to: number; count: number }
 export function periods(s: State, id: CourseId): Period[] {
@@ -106,6 +109,12 @@ export function progress(s: State, id: CourseId, p?: Period) {
   const open = p ? inPeriod(s.open[id], p) : s.open[id] ?? []
   const done = open.filter((n) => s.done[id]?.includes(n))
   return { open: open.length, done: done.length, pct: pct(done.length, open.length) }
+}
+/** Asistencia de la estudiante a una clase: fecha y estado, según lo que registró el docente. */
+export function attendance(s: State, id: CourseId, n: number): { at?: string; state: 'Asistió' | 'No asistió' | 'Sin registro' } {
+  const x = ATTENDANCE[id]?.[n], at = s.dates[key(id, n)]?.at ?? x?.at
+  const ok = id === GROUP.course ? STUDENTS.find((k) => k.live)!.att.includes(n) || undefined : x?.ok
+  return { at, state: ok ? 'Asistió' : ok === false ? 'No asistió' : 'Sin registro' }
 }
 /** Fecha de la próxima clase programada del grupo, si hay. */
 export const nextClass = (s: State, id: CourseId) => Object.entries(s.dates).filter(([k, d]) => k.startsWith(`${id}:`) && d.at >= now()).map(([, d]) => d.at).sort()[0]

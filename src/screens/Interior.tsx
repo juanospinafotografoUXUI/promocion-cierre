@@ -38,9 +38,14 @@ export function LessonsHead({ title = 'Clases del periodo', children, action }: 
 }
 
 export type LessonTag = 'Abierta' | 'Cerrada' | 'Completada'
-const TONE: Record<LessonTag, string> = { Abierta: ' lesson__tag--on', Cerrada: '', Completada: ' lesson__tag--done' }
+const TONE = { Abierta: 'on', Cerrada: 'off', Completada: 'done', 'Asistió': 'on', 'No asistió': 'bad', 'Sin registro': 'none' }
 
-/** Estado de una clase para la estudiante: lo usan Estudiante y Acudiente. */
+/** Etiqueta de estado de una clase o de su asistencia. */
+export function StateTag({ children }: { children: keyof typeof TONE }) {
+  return <span className={`lesson__tag lesson__tag--${TONE[children]}`}>{(children === 'Completada' || children === 'Asistió') && <Icon name="check" size={16} />}{children}</span>
+}
+
+/** Estado de una clase para la estudiante: la usan Estudiante y Acudiente. */
 export function kidLesson(s: State, c: Course, n: number) {
   const k = key(c.id, n), d = s.dates[k], seen = s.seen[k] ?? [], pages = clase(c, n).pages
   const on = !!s.open[c.id]?.includes(n), done = !!s.done[c.id]?.includes(n), read = done ? pages : seen.length
@@ -57,7 +62,7 @@ export function Lesson({ num, title, href, sub, bar, tag, children }: {
       <span className="lesson__num">{num}</span>
       <div className="lesson__text">{href ? <a href={`#${href}`}>{title}</a> : <b>{title}</b>}<span>{sub}</span></div>
       {bar && <div className="lesson__bar" title={bar.label}><span>{bar.text ?? `${bar.value}%`}</span><ProgressBar value={bar.value} label={bar.label} /></div>}
-      {tag && <span className={`lesson__tag${TONE[tag]}`}>{tag}</span>}
+      {tag && <StateTag>{tag}</StateTag>}
       {children}
     </li>
   )

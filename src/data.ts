@@ -92,10 +92,16 @@ export const STUDENTS: Student[] = [
   st('Rendón Silva, Camila', 2), st('Rojas Pineda, Felipe', 1), st('Salazar Ortiz, Julieta', 1), st('Sánchez Ríos, David', 1, 1), st('Torres Gaviria, Paula', 2), st('Valencia Nieto, Juan', 1), st('Vargas Cortés, Emma', 0, 1), st('Zuluaga Parra, Miguel', 2),
 ]
 
+/* Asistencia de Valentina en Matemáticas. La de Ciencias Naturales sale de su registro en STUDENTS. Sin `ok` = el docente no la registró. */
+export const ATTENDANCE: Partial<Record<CourseId, Record<number, { at: string; ok?: boolean }>>> = {
+  'matematicas-5': Object.fromEntries(['01-28', '01-29', '01-30', '02-02', '02-03', '02-04', '02-05', '02-06', '02-09', '02-10']
+    .map((d, i) => [i + 1, { at: `2026-${d}T08:00`, ok: i === 9 ? undefined : i !== 5 }])),
+}
+
 /* Áreas de Valentina. Las que no tienen `course` solo muestran su resumen. */
-export const AREAS: { id: string; name: string; icon: string; tone: string; course?: CourseId; done?: number; open?: number }[] = [
+export const AREAS: { id: string; name: string; icon: string; tone: string; course?: CourseId; done?: number; open?: number; att?: number }[] = [
   { id: 'naturales-5', name: 'Ciencias Naturales', icon: 'eco', tone: 'green', course: 'naturales-5' },
   { id: 'matematicas-5', name: 'Matemáticas', icon: 'calculate', tone: 'blue', course: 'matematicas-5' },
-  { id: 'lenguaje-5', name: 'Lenguaje', icon: 'menu_book', tone: 'indigo', done: 5, open: 10 },
-  { id: 'sociales-5', name: 'Ciencias Sociales', icon: 'public', tone: 'orange', done: 2, open: 8 },
+  { id: 'lenguaje-5', name: 'Lenguaje', icon: 'menu_book', tone: 'indigo', done: 5, open: 10, att: 9 },
+  { id: 'sociales-5', name: 'Ciencias Sociales', icon: 'public', tone: 'orange', done: 2, open: 8, att: 8 },
 ]

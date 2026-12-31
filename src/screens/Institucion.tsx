@@ -2,7 +2,7 @@
 import { ContextBar, Icon, Select, StatusTag } from '../ui'
 import { COURSES, type Course, type Role } from '../data'
 import { go, useRoute } from '../router'
-import { label, periods, units, useStore } from '../store'
+import { fmtShort, label, periods, units, useStore } from '../store'
 import { Competence, Crumbs, DistributionInfo, Empty, GroupCard, LinkButton, PeriodTabs, usePeriod } from '../components'
 import { Lesson, LessonsHead, Metric, Presentation } from './Interior'
 
@@ -23,10 +23,11 @@ export function Clases({ role }: { role: Role }) {
         <Select label="Grado" value={grado} onChange={(e) => filter('grado', e.target.value)} options={[{ value: '', label: 'Todos' }, { value: '4°', label: '4°' }, { value: '5°', label: '5°' }]} />
       </div>
       <div className="groups">{list.map((c) => {
-        const to = `/${role}/clases/${c.id}`, ps = periods(s, c.id)
+        const to = `/${role}/clases/${c.id}`, ps = periods(s, c.id), mod = s.ends[c.id] && s.mod[c.id]
         return (
           <GroupCard key={c.id} title={c.area} href={to} badge={c.grade} who="40 clases publicadas"
-            foot={<><Icon name="low_priority" size={18} /><span>Distribución: <b>{s.ends[c.id] ? 'definida por la institución' : 'como llega del ensamblaje'}</b></span></>}
+            foot={mod ? <><Icon name="history" size={18} /><span>Última modificación: <b>{mod.who}, {fmtShort(mod.at)}</b></span></>
+              : <><Icon name="low_priority" size={18} /><span>Distribución: <b>como llega del ensamblaje</b></span></>}
             menuLabel={`Más opciones de ${c.area} ${c.grade}`} menu={role === 'coordinador' ? [{ label: 'Distribuir clases', onClick: () => go(`${to}/distribuir`) }] : undefined}>
             <div className="group__periods">{ps.map((p) => (
               <a key={p.i} href={`#${to}?p=${p.i + 1}`} style={{ flexGrow: p.count }} title={units(c, p).map((u) => u.unit.title).join(' · ')}><b>{p.name}</b><i /><span>{p.count} {p.count === 1 ? 'clase' : 'clases'}</span></a>

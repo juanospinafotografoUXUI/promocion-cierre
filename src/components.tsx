@@ -130,7 +130,7 @@ export function DistributionInfo({ id, role }: { id: CourseId; role: Role }) {
   const s = useStore()
   const m = s.mod[id]
   if (!s.ends[id] || !m) return <Message>Las clases se ven como llegan del ensamblaje, en cuatro periodos. {role === 'coordinador' ? 'Si tu institución trabaja con otros periodos, distribúyelas.' : 'Si tu institución trabaja con otros periodos, Coordinación puede distribuirlas.'}</Message>
-  return <Message>Clases distribuidas en los {PERIOD_DATES.length} periodos académicos de la institución. Última modificación: {m.who}, {fmtLong(m.at)}.</Message>
+  return <Message>Clases distribuidas en los {PERIOD_DATES.length} periodos académicos de la institución. Última modificación: {m.who}, {fmtLong(m.at)}</Message>
 }
 
 export function MoreMenu({ label, items }: { label: string; items: { icon?: string; label: string; danger?: boolean; onClick: () => void }[] }) {
@@ -163,14 +163,14 @@ export { Modal }
 
 /** Card de grupo, única para todos los roles. Figma: Kanoa Lab - Docente, Component 37 (5820:75747).
  *  Con `value` muestra la barra de avance; con `children`, otro contenido en ese mismo espacio. */
-export function GroupCard({ title, href, onSelect, selected, badge, who, label, value, barLabel, children, foot, menu, menuLabel }: {
-  title: string; href?: string; onSelect?: () => void; selected?: boolean; badge: string; who: string; label?: string; value?: number; barLabel?: string
+export function GroupCard({ title, href, badge, who, label, value, barLabel, children, foot, menu, menuLabel }: {
+  title: string; href?: string; badge: string; who: string; label?: string; value?: number; barLabel?: string
   children?: ReactNode; foot: ReactNode; menu?: { label: string; onClick: () => void }[]; menuLabel?: string
 }) {
   return (
-    <article className={`group${selected ? ' group--on' : ''}${href || onSelect ? '' : ' group--off'}`}>
+    <article className={`group${href ? '' : ' group--off'}`}>
       <div className="group__head">
-        <h2>{href ? <a href={`#${href}`}>{title}</a> : onSelect ? <button type="button" aria-pressed={selected} onClick={onSelect}>{title}</button> : title}</h2>
+        <h2>{href ? <a href={`#${href}`}>{title}</a> : title}</h2>
         {menu && <MoreMenu label={menuLabel ?? `Más opciones de ${title}`} items={menu} />}
       </div>
       <div>
@@ -189,10 +189,10 @@ export function NextClass({ id }: { id: CourseId }) {
   return <><Icon name="event" size={18} /><span>Próxima clase: <b>{next ? fmtSoon(next) : 'sin fecha asignada'}</b></span></>
 }
 
-/** Área del estudiante: la usan Estudiante (abre el área) y Acudiente (elige el detalle). */
-export function AreaCard({ a, ...action }: { a: (typeof AREAS)[number]; href?: string; onSelect?: () => void; selected?: boolean }) {
+/** Área de la estudiante. */
+export function AreaCard({ a, href }: { a: (typeof AREAS)[number]; href?: string }) {
   const s = useStore()
   const p = a.course ? progress(s, a.course) : { done: a.done!, open: a.open!, pct: pct(a.done!, a.open!) }
   return <GroupCard title={a.name} badge="5° A" who={a.course ? `Prof. ${TEACHERS[a.course]}` : `${p.open} clases abiertas`} label={`${p.done} de ${p.open} ${p.open === 1 ? 'clase completada' : 'clases completadas'}`} value={p.pct}
-    foot={a.course ? <NextClass id={a.course} /> : <><Icon name="info" size={18} /><span>Sus clases no están en este prototipo.</span></>} {...action} />
+    foot={a.course ? <NextClass id={a.course} /> : <><Icon name="info" size={18} /><span>Sus clases no están en este prototipo.</span></>} href={href} />
 }

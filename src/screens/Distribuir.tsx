@@ -1,18 +1,18 @@
 // MHU-029 · Coordinador: distribuir las clases en los periodos académicos
 import { useEffect, useState } from 'react'
-import { Button, ConfirmDialog, ContextBar, Message, Select, StatusTag } from '../ui'
+import { Button, ConfirmDialog, ContextBar, Icon, Message, Select, StatusTag } from '../ui'
 import { PERIOD_DATES, TOTAL, clase, type Course } from '../data'
 import { go, setBlocker } from '../router'
-import { distribute, notify, units, useStore, type Period } from '../store'
+import { distribute, fmtLong, notify, units, useStore, type Period } from '../store'
 import { Crumbs, userOf } from '../components'
 
 export function Distribuir({ c }: { c: Course }) {
   const s = useStore()
-  const saved = s.ends[c.id]
+  const saved = s.ends[c.id], mod = s.mod[c.id]
   const [cuts, setCuts] = useState<number[]>(saved?.slice(0, 2) ?? [13, 26])
   const [touched, setTouched] = useState(false)
   const [target, setTarget] = useState<string | null>(null)
-  const back = `/coordinador/clases/${c.id}`
+  const home = '/coordinador/clases', area = `${home}/${c.id}`
   const canSave = !saved || cuts.some((x, i) => x !== saved[i])
   const dirty = touched && canSave
 
@@ -33,14 +33,15 @@ export function Distribuir({ c }: { c: Course }) {
   }
   const save = () => {
     distribute(c.id, cuts, userOf('coordinador').name); setTouched(false)
-    notify('Distribución guardada correctamente.', { action: 'Ver clases', onAction: () => go(back) })
+    notify('Distribución guardada correctamente.', { action: 'Ver clases', onAction: () => go(area) })
   }
   return (
     <>
-      <Crumbs items={[['Clases', '/coordinador/clases'], [`${c.area} ${c.grade}`, back], ['Distribuir clases']]} />
-      <ContextBar title="Distribuir clases" onBack={() => go(back)} description={`${c.area} · Grado ${c.grade} · ${TOTAL} clases en 3 periodos académicos`}
-        actions={<><Button variant="text" onClick={() => go(back)}>{dirty ? 'Cancelar' : 'Volver'}</Button><Button disabled={!canSave} onClick={save}>Guardar</Button></>} />
-      <Message>Elige hasta qué clase va cada periodo. El siguiente empieza en la clase que sigue, así el orden no cambia. Al guardar, aplica a todos los grupos de {c.area} {c.grade}.</Message>
+      <Crumbs items={[['Clases', home], [`${c.area} ${c.grade}`, area], ['Distribuir clases']]} />
+      <ContextBar title="Distribuir clases" onBack={() => go(home)} description={`${c.area} · Grado ${c.grade} · ${TOTAL} clases en 3 periodos académicos`}
+        actions={<><Button variant="text" onClick={() => go(home)}>{dirty ? 'Cancelar' : 'Volver'}</Button><Button disabled={!canSave} onClick={save}>Guardar</Button></>} />
+      <p className="row" role="status"><Icon name="history" size={20} className="variant" />{saved && mod ? <span>Última modificación: <b>{mod.who}</b>, {fmtLong(mod.at)}</span> : 'Esta área y grado aún no tiene una distribución guardada.'}</p>
+      <Message>Elige hasta qué clase va cada periodo. El siguiente empieza en la clase que sigue, así el orden no cambia. Al guardar, {saved && 'reemplaza la distribución anterior y '}aplica a todos los grupos de {c.area} {c.grade}.</Message>
       <div className="split" aria-hidden="true">{list.map((p) => <div key={p.i} style={{ flexGrow: p.count }}>{p.name} · {p.from} a {p.to}</div>)}</div>
       <div className="grid-3">
         {list.map((p) => (

@@ -55,7 +55,7 @@ export function Grupo({ tab }: { tab: string }) {
 }
 type TabProps = { p: Period; periods: React.ReactNode }
 
-function Contenido({ p, periods }: TabProps) {
+function Contenido({ p, periods: tabs }: TabProps) {
   const s = useStore()
   const [dating, setDating] = useState<number | null>(null)
   const open = inPeriod(s.open[c.id], p)
@@ -66,8 +66,9 @@ function Contenido({ p, periods }: TabProps) {
   const outside = () => notify('Esta opción no hace parte de este prototipo.')
   return (
     <>
-      <div className="between">{periods}<Competence c={c} p={p} /></div>
+      <div className="between">{tabs}<Competence c={c} p={p} /></div>
       <ChangeNotice role="docente" id={c.id} kept="Lo que ya registraste se conserva." />
+      {s.ends[c.id] && <Message>Tu institución distribuyó las clases en sus {periods(s, c.id).length} periodos académicos. Tú decides cuándo abrir cada una.</Message>}
       <div className="grid-2 metrics">
         <Metric title="Avances del grupo" href={`${BASE}/avance?p=${p.i + 1}`} bar={{ value, label: `Avance del grupo en ${p.name}` }} note={`Promedio de ${GROUP.size} estudiantes en el ${p.name.toLowerCase()}`} />
         <Metric title="Clases abiertas" big={`${open.length} de ${p.count}`} note="Los indicadores se calculan sobre las clases abiertas. Las cerradas no se cuentan." />
